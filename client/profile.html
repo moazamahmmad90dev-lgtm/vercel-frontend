@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - AuthApp</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">AuthApp</a>
+        <div class="nav-links">
+            <!-- Injected by JS -->
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="auth-card profile-card">
+            <div class="auth-header">
+                <h2>Your Profile</h2>
+                <p>Manage your account settings.</p>
+            </div>
+
+            <div class="profile-info">
+                <h3>Current Details</h3>
+                <p><strong>Username:</strong> <span id="display-username">Loading...</span></p>
+                <p><strong>Email:</strong> <span id="display-email">Loading...</span></p>
+            </div>
+
+            <form id="profile-form">
+                <h3>Update Profile</h3>
+                <div class="form-group">
+                    <label for="username">New Username</label>
+                    <input type="text" id="username" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="email">New Email</label>
+                    <input type="email" id="email" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="password">New Password (leave blank to keep current)</label>
+                    <input type="password" id="password" class="form-control">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Update Profile</button>
+                <div id="message" class="feedback" style="margin-top: 1rem; text-align: center;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        if (!Auth.isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+
+        const loadProfile = async () => {
+            try {
+                const token = Auth.getToken();
+                const user = await api.getProfile(token);
+
+                document.getElementById('display-username').textContent = user.username;
+                document.getElementById('display-email').textContent = user.email;
+
+                document.getElementById('username').value = user.username;
+                document.getElementById('email').value = user.email;
+            } catch (error) {
+                console.error(error);
+                if (error.message.includes('not authorized') || error.message.includes('token')) {
+                    Auth.logout();
+                }
+            }
+        };
+
+        loadProfile();
+
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const userData = { username, email };
+            if (password) userData.password = password;
+
+            try {
+                const token = Auth.getToken();
+                const updatedUser = await api.updateProfile(token, userData);
+
+                Auth.setUser(updatedUser); // Update local storage
+
+                // Refresh visuals
+                document.getElementById('display-username').textContent = updatedUser.username;
+                document.getElementById('display-email').textContent = updatedUser.email;
+                document.getElementById('password').value = '';
+
+                const msg = document.getElementById('message');
+                msg.textContent = 'Profile updated successfully!';
+                msg.className = 'feedback success';
+                msg.style.opacity = 1;
+
+                setTimeout(() => { msg.style.opacity = 0; }, 3000);
+
+            } catch (error) {
+                const msg = document.getElementById('message');
+                msg.textContent = error.message;
+                msg.className = 'feedback error';
+                msg.style.opacity = 1;
+            }
+        });
+    </script>
+</body>
+
+</html>

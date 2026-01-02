@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuthApp - Secure Authentication</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">AuthApp</a>
+        <div class="nav-links">
+            <!-- Injected by JS -->
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Secure Scaleable Authentication</h1>
+            <p>A production-ready full-stack authentication system built with Node.js, MongoDB, and Vanilla JavaScript.
+                Fast, secure, and beautiful.</p>
+            <div class="hero-btns" id="hero-btns">
+                <!-- Content changes based on auth -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Specific logic for index page
+        if (Auth.isAuthenticated()) {
+            document.getElementById('hero-btns').innerHTML = `
+                <a href="profile.html" class="btn btn-primary">Go to Profile</a>
+            `;
+        } else {
+            document.getElementById('hero-btns').innerHTML = `
+                <a href="register.html" class="btn btn-primary">Get Started</a>
+                <a href="login.html" class="btn btn-outline">Login</a>
+            `;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AuthApp</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav>
+        <a href="index.html" class="logo">AuthApp</a>
+        <div class="nav-links">
+            <!-- Injected by JS -->
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p>Please enter your details to sign in.</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="Enter your email">
+                    <small id="email-feedback" class="feedback"></small>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••">
+                    <small id="password-feedback" class="feedback"></small>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign in</button>
+
+                <div class="form-footer">
+                    <a href="forgot-password.html">Forgot password?</a>
+                    <span>Don't have an account? <a href="register.html">Sign up</a></span>
+                </div>
+                <div id="general-error" class="feedback error" style="text-align: center; margin-top: 1rem;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        const form = document.getElementById('login-form');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = emailInput.value;
+            const password = passwordInput.value;
+
+            // Simple Validation
+            let isValid = true;
+            if (!email) { showError('email-feedback', 'Email is required'); isValid = false; }
+            if (!password) { showError('password-feedback', 'Password is required'); isValid = false; }
+
+            if (!isValid) return;
+
+            try {
+                const data = await api.login({ email, password });
+                Auth.setToken(data.token);
+                Auth.setUser(data);
+                window.location.href = 'profile.html';
+            } catch (error) {
+                showError('general-error', error.message);
+            }
+        });
+
+        // Real-time feedback
+        emailInput.addEventListener('input', () => {
+            if (validateEmail(emailInput.value)) {
+                clearFeedback('email-feedback');
+            }
+        });
+        passwordInput.addEventListener('input', () => clearFeedback('password-feedback'));
+    </script>
+</body>
+
+</html>
