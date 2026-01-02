@@ -1,0 +1,8 @@
+{
+    "name": "auth-app-root",
+    "version": "1.0.0",
+    "scripts": {
+        "postinstall": "cd server && npm install"
+    },
+    "dependencies": {}
+}
